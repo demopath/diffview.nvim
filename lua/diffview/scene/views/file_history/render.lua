@@ -56,6 +56,7 @@ end
 ---@param updating boolean
 local function render_entries(panel, parent, entries, updating)
   local c = config.get_config()
+  local mini = c.mode=="mini"
   local max_num_files = -1
   local max_len_stats = -1
 
@@ -88,13 +89,15 @@ local function render_entries(panel, parent, entries, updating)
       comp:add_text((entry.folded and c.signs.fold_closed or c.signs.fold_open) .. " ", "CursorLineNr")
     end
 
-    if entry.status then
-      comp:add_text(entry.status, hl.get_git_hl(entry.status))
-    else
-      comp:add_text("-", "DiffviewNonText")
+    if not mini then
+      if entry.status then
+        comp:add_text(entry.status, hl.get_git_hl(entry.status))
+      else
+        comp:add_text("-", "DiffviewNonText")
+      end
     end
 
-    if not entry.single_file then
+    if not mini and not entry.single_file then
       local s_num_files = tostring(max_num_files)
 
       if entry.nulled then
@@ -111,7 +114,7 @@ local function render_entries(panel, parent, entries, updating)
       end
     end
 
-    if max_len_stats ~= -1 then
+    if not mini and max_len_stats ~= -1 then
       local adds = { "-", "DiffviewNonText" }
       local dels = { "-", "DiffviewNonText" }
 
@@ -153,7 +156,7 @@ local function render_entries(panel, parent, entries, updating)
       panel.cur_item[1] == entry and "DiffviewFilePanelSelected" or "DiffviewFilePanelFileName"
     )
 
-    if entry.commit then
+    if not mini and entry.commit then
       -- 3 months
       local date = (
         os.difftime(os.time(), entry.commit.time) > 60 * 60 * 24 * 30 * 3
@@ -166,7 +169,7 @@ local function render_entries(panel, parent, entries, updating)
     comp:ln()
     perf:lap("entry " .. entry.commit.hash:sub(1, 7))
 
-    if not entry.single_file and not entry.folded then
+    if not mini and not entry.single_file and not entry.folded then
       render_files(entry_struct.files.comp, entry.files)
     end
   end

@@ -43,6 +43,7 @@ M.defaults = {
   hg_cmd = { "hg" },
   use_icons = true,
   show_help_hints = true,
+  mode = "mini",
   watch_index = true,
   icons = {
     folder_closed = "",
